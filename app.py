@@ -2,6 +2,7 @@
 import streamlit as st
 
 from pibrag.generation import RAGAssistant
+from pibrag.config import TOP_K
 
 st.set_page_config(page_title="India's Health Transformation Q&A", page_icon="🏥")
 st.title("India's Health Transformation: Q&A")
@@ -19,7 +20,7 @@ except RuntimeError as e:
     st.error(str(e))
     st.stop()
 
-k = st.sidebar.slider("Chunks retrieved (top-k)", 1, 8, 4)
+k = st.sidebar.slider("Chunks retrieved (top-k)", 1, 8, TOP_K)
 st.sidebar.markdown("**Try:**\n- What is AB-PMJAY?\n- What is PM-ABHIM?\n- How does eSanjeevani work?\n- What is being done against tuberculosis?")
 
 question = st.text_input("Ask a question")

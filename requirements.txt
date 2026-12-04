@@ -4,3 +4,5 @@ numpy
 sentence-transformers
 anthropic
 streamlit
+rank-bm25
+python-dotenv

@@ -1,5 +1,6 @@
 """Download the PIB page and extract clean text blocks."""
 import re
+import copy
 import requests
 from bs4 import BeautifulSoup
 
@@ -20,10 +21,15 @@ def extract_blocks(html):
 
     blocks, seen = [], set()
     for el in soup.find_all(["h1", "h2", "h3", "h4", "p", "li"]):
-        # skip list items containing nested lists (children are captured separately)
-        if el.name == "li" and el.find("li"):
-            continue
-        text = re.sub(r"\s+", " ", el.get_text(" ", strip=True))
+        # list item with a nested list: keep its OWN text, drop the sub-bullets
+        # (the sub-bullets are visited separately as their own elements)
+        if el.name == "li" and el.find(["ul", "ol"]):
+            own = copy.copy(el)
+            for sub in own.find_all(["ul", "ol"]):
+                sub.decompose()
+            text = re.sub(r"\s+", " ", own.get_text(" ", strip=True))
+        else:
+            text = re.sub(r"\s+", " ", el.get_text(" ", strip=True))
         if len(text) <= 2 or text in seen:
             continue
         seen.add(text)
@@ -35,7 +41,9 @@ def extract_blocks(html):
             el.name == "p" and len(words) <= 15
             and not text.endswith((".", ";", ":", ","))
         )
-        is_heading = el.name.startswith("h") or mostly_bold or looks_like_title
+        is_heading = el.name != "li" and (
+            el.name.startswith("h") or mostly_bold or looks_like_title
+        )
         blocks.append(("heading" if is_heading else "text", text))
     return blocks
 
